@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airbnb Insights — Listing Analytics Dashboard</title>
+<meta name="description" content="Interactive Power BI-style Airbnb analytics dashboard: listings, pricing trends, occupancy rates and customer preferences, with DAX-style measures and Power Query cleaning story. Sample dataset.">
+<meta property="og:title" content="Airbnb Insights — Listing Analytics Dashboard">
+<meta property="og:description" content="Pricing trends, occupancy, revenue and seasonal insights — an interactive analytics dashboard built from a Power BI project.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23FF385C'/%3E%3Cpath d='M50 18c9 14 20 24 20 38a20 20 0 1 1-40 0c0-14 11-24 20-38z' fill='none' stroke='%23FFF7F0' stroke-width='7'/%3E%3Ccircle cx='50' cy='58' r='7' fill='%23FFF7F0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="Airbnb Insights home">
+    <span class="brand-mark" aria-hidden="true">⌂</span>
+    <span>Airbnb <strong>Insights</strong></span>
+  </a>
+  <span class="sample-pill">Sample dataset · 240 listings</span>
+  <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle dark mode">🌙</button>
+</header>
+
+<main>
+  <section class="hero reveal">
+    <p class="eyebrow">Power BI project · rebuilt as an interactive web dashboard</p>
+    <h1>Listings, pricing &amp; occupancy —<br><em>decoded.</em></h1>
+    <p class="lede">An interactive dashboard to analyse Airbnb listings, pricing trends, occupancy rates and customer preferences — cleaned with Power Query thinking, measured with DAX-style formulas, and sliced live below.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#dashboard">Explore the dashboard ↓</a>
+      <button class="btn ghost" id="csvBtnTop" type="button">⬇ Export filtered CSV</button>
+    </div>
+    <p class="honest">Honest note: this page runs on a clearly labelled <strong>sample dataset generated in your browser</strong> — not real Airbnb data. The analysis workflow mirrors the original Power BI report.</p>
+  </section>
+
+  <section id="dashboard" class="panel slicers reveal" aria-label="Filters">
+    <div class="panel-head">
+      <h2>🎛️ Slicers</h2>
+      <button id="resetBtn" class="chip-btn" type="button">Reset all</button>
+    </div>
+    <div class="slicer-grid">
+      <label class="field">City
+        <select id="citySel" aria-label="Filter by city"></select>
+      </label>
+      <div class="field">Room type
+        <div class="chip-row" id="roomChips" role="group" aria-label="Filter by room type"></div>
+      </div>
+      <label class="field">Max price / night <output id="priceOut">₹35,000</output>
+        <input id="priceRange" type="range" min="800" max="35000" step="250" value="35000" aria-label="Maximum price per night">
+      </label>
+      <label class="field">Minimum rating <output id="ratingOut">Any</output>
+        <input id="ratingRange" type="range" min="0" max="5" step="0.1" value="0" aria-label="Minimum rating">
+      </label>
+    </div>
+    <p class="filter-status" id="filterStatus" aria-live="polite"></p>
+  </section>
+
+  <section class="kpis" id="kpis" aria-label="Key metrics"></section>
+
+  <section class="grid-2">
+    <article class="panel reveal">
+      <div class="panel-head"><h2>📈 Pricing trend by month</h2><span class="tag">seasonal</span></div>
+      <div id="trendChart" class="chart" role="img" aria-label="Line chart of average price by month"></div>
+      <p class="chart-note" id="trendNote"></p>
+    </article>
+    <article class="panel reveal">
+      <div class="panel-head"><h2>🏙️ Occupancy by city</h2><span class="tag">avg %</span></div>
+      <div id="cityChart" class="chart" role="img" aria-label="Bar chart of occupancy by city"></div>
+      <p class="chart-note">Bars animate as slicers change — just like cross-filtering in Power BI.</p>
+    </article>
+  </section>
+
+  <section class="grid-2">
+    <article class="panel reveal">
+      <div class="panel-head"><h2>🛏️ Listings by room type</h2><span class="tag">mix</span></div>
+      <div id="donutChart" class="chart donut-wrap" role="img" aria-label="Donut chart of listings by room type"></div>
+    </article>
+    <article class="panel reveal">
+      <div class="panel-head"><h2>⭐ Price vs rating</h2><span class="tag">each dot = listing</span></div>
+      <div id="scatterChart" class="chart" role="img" aria-label="Scatter plot of price versus rating"></div>
+      <p class="chart-note" id="scatterNote"></p>
+    </article>
+  </section>
+
+  <section class="grid-2">
+    <article class="panel reveal">
+      <div class="panel-head"><h2>🏆 Popular locations</h2><span class="tag">by est. revenue</span></div>
+      <ol id="leaderboard" class="leaderboard"></ol>
+    </article>
+    <article class="panel reveal">
+      <div class="panel-head"><h2>💡 Auto insights</h2><span class="tag">computed live</span></div>
+      <ul id="insights" class="insights"></ul>
+    </article>
+  </section>
+
+  <section class="panel reveal" aria-label="DAX measures">
+    <div class="panel-head"><h2>🧮 DAX measures behind the KPIs</h2><span class="tag">Power BI</span></div>
+    <div class="dax-grid" id="daxGrid"></div>
+  </section>
+
+  <section class="panel reveal" aria-label="Power Query cleaning pipeline">
+    <div class="panel-head"><h2>🧹 Power Query — data cleaning pipeline</h2><span class="tag">raw → report-ready</span></div>
+    <ol class="pipeline" id="pipeline"></ol>
+  </section>
+
+  <section class="panel reveal" aria-label="Top listings table">
+    <div class="panel-head wrap">
+      <h2>📋 Top listings</h2>
+      <div class="table-tools">
+        <input id="searchInput" type="search" placeholder="Search name, area, amenity…" aria-label="Search listings">
+        <select id="sortSel" aria-label="Sort listings">
+          <option value="revenue">Sort: Est. revenue</option>
+          <option value="price">Sort: Price</option>
+          <option value="rating">Sort: Rating</option>
+          <option value="occupancy">Sort: Occupancy</option>
+          <option value="reviews">Sort: Reviews</option>
+        </select>
+        <button class="chip-btn" id="csvBtn" type="button">⬇ CSV</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Listing</th><th>City · Area</th><th>Room</th><th>Price/night</th><th>Rating</th><th>Occupancy</th><th>Avail. days</th><th>Est. revenue/yr</th></tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty" hidden>
+        <p>🔍 No listings match these slicers.</p>
+        <button class="chip-btn" id="emptyReset" type="button">Clear filters</button>
+      </div>
+    </div>
+    <p class="chart-note" id="tableNote"></p>
+  </section>
+
+  <footer class="footer reveal">
+    <p>Built by <strong>Siddhesh Mahadik</strong> · Original project: interactive Power BI dashboard with Power Query transformations and DAX measures for average price, availability and revenue insights.</p>
+    <p><a href="https://siddhesh3586.github.io/">← Back to portfolio</a></p>
+  </footer>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
